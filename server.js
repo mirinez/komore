@@ -178,6 +178,38 @@ app.post('/api/auth/logout', (req, res) => {
     res.send(renderLoginView()); 
 });
 
+// SECURITY CHECKS
+
+// from here on, only logged in users can continue (htmx reloads the page and shows the login)
+const deny = (res, status) => res.set('HX-Refresh', 'true').status(status).end();
+
+app.use((req, res, next) => {
+    if (!req.session.user) return deny(res, 401);
+    next();
+});
+
+// a private board, with its columns and tasks, can only be used by its owner
+const ownSpace = `SELECT id FROM workspaces WHERE (isPrivate = 0 OR userId = ?) AND id = `;
+const canUseSpace = (user, id) => query.get(ownSpace + `?`, [user.id, id]);
+const canUseColumn = (user, id) => query.get(ownSpace + `(SELECT workspaceId FROM columns WHERE id = ?)`, [user.id, id]);
+const canUseTask = (user, id) => query.get(ownSpace + `(SELECT c.workspaceId FROM tasks t JOIN columns c ON c.id = t.columnId WHERE t.id = ?)`, [user.id, id]);
+
+const checkId = (canUse) => async (req, res, next) => {
+    if (!await canUse(req.session.user, req.params.id)) return deny(res, 403);
+    next();
+};
+
+app.use(['/view/switch-workspace/:id', '/api/workspaces/:id'], checkId(canUseSpace));
+app.use('/api/columns/:id', checkId(canUseColumn));
+app.use('/api/tasks/:id', checkId(canUseTask));
+
+// the column where a task is created or moved to
+app.use('/api/tasks', async (req, res, next) => {
+    const columnId = req.body?.columnId;
+    if (columnId && !await canUseColumn(req.session.user, columnId)) return deny(res, 403);
+    next();
+});
+
 // VIEW ROUTING
 
 // change active layout screen
