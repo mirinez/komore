@@ -5,7 +5,8 @@ services:
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm ci
+    # SQLite is compiled there, because the ready made version needs a newer Linux.
+    buildCommand: npm ci && npm rebuild sqlite3 --build-from-source
     # One copy of the app for each visitor. For a single shared app: node server.js
     startCommand: node demo/server.js
     envVars:
