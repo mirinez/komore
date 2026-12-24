@@ -1,0 +1,37 @@
+<!--
+    index.html - Komore
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link class="rounded-lg" rel="icon" type="image/x-icon" href="img/favicon.ico">
+    <title>Komore</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-[#F4F6F9] text-[#1E293B] font-sans antialiased h-screen flex p-4 gap-4" hx-get="/api/auth/check" hx-trigger="load" hx-target="#spa-wrapper" hx-swap="outerHTML">
+
+    <!-- Main content wrapper -->
+    <div id="spa-wrapper" class="w-full h-full flex gap-4">
+        <div class="flex items-center justify-center w-full h-full">
+            <p class="text-sm font-medium text-gray-400 animate-pulse">Loading Komore Workspace...</p>
+        </div>
+    </div>
+
+    <!-- Modal container -->
+    <div id="modal-container"></div>
+
+    <!-- Icon re-rendering hook for HTMX swaps -->
+    <script>
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

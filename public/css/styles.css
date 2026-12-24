@@ -1,0 +1,42 @@
+/* 
+    styles.css - Komore
+*/
+
+#kanban-board::-webkit-scrollbar {
+    height: 6px;
+}
+#kanban-board::-webkit-scrollbar-track {
+    background: transparent;
+}
+#kanban-board::-webkit-scrollbar-thumb {
+    background: #E2E8F0;
+    border-radius: 8px;
+}
+.column-cards-container::-webkit-scrollbar {
+    width: 4px;
+}
+.column-cards-container::-webkit-scrollbar-thumb {
+    background: #E2E8F0;
+    border-radius: 8px;
+}
+
+.card-dragging {
+    opacity: 0.4;
+    transform: scale(0.98);
+}
+.column-drag-over {
+    background-color: #F8FAFC !important;
+    border-color: #CBD5E1 !important;
+}
+
+.grid-calendar-fixed {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    grid-auto-rows: minmax(100px, 1fr) !important;
+    gap: 0.5rem !important;
+}
+
+.logo-favicon {
+    border-radius: 20%;
+    overflow: hidden; 
+}

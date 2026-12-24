@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "username": "user@komore.com",
+    "password": "user123",
+    "name": "User",
+    "role": "Full Stack Developer"
+  },
+  {
+    "id": 2,
+    "username": "user2@komore.com",
+    "password": "user123",
+    "name": "User2",
+    "role": "UI/UX Designer"
+  }
+]
