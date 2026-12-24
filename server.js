@@ -194,6 +194,9 @@ const canUseSpace = (user, id) => query.get(ownSpace + `?`, [user.id, id]);
 const canUseColumn = (user, id) => query.get(ownSpace + `(SELECT workspaceId FROM columns WHERE id = ?)`, [user.id, id]);
 const canUseTask = (user, id) => query.get(ownSpace + `(SELECT c.workspaceId FROM tasks t JOIN columns c ON c.id = t.columnId WHERE t.id = ?)`, [user.id, id]);
 
+// a private event can only be used by the person who made it
+const canUseEvent = (user, id) => query.get(`SELECT id FROM events WHERE (visibility = 'team' OR userId = ?) AND id = ?`, [user.id, id]);
+
 const checkId = (canUse) => async (req, res, next) => {
     if (!await canUse(req.session.user, req.params.id)) return deny(res, 403);
     next();
@@ -202,6 +205,7 @@ const checkId = (canUse) => async (req, res, next) => {
 app.use(['/view/switch-workspace/:id', '/api/workspaces/:id'], checkId(canUseSpace));
 app.use('/api/columns/:id', checkId(canUseColumn));
 app.use('/api/tasks/:id', checkId(canUseTask));
+app.use('/api/events/:id', checkId(canUseEvent));
 
 // the column where a task is created or moved to
 app.use('/api/tasks', async (req, res, next) => {
