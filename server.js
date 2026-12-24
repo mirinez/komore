@@ -387,6 +387,15 @@ app.post('/api/events', async (req, res) => {
     res.send(UI_Views.shell(UI_Views.calendar(req.session), req.session));
 });
 
+// update calendar event fields
+app.put('/api/events/:id', async (req, res) => {
+    const uId = req.body.visibility === "private" ? req.session.user.id : null;
+    const pId = req.body.visibility === "team" ? req.session.user.projectId : null;
+    await query.run(`UPDATE events SET userId=?, projectId=?, title=?, time=?, type=?, color=?, date=?, visibility=?, lastUser=?, lastAction=? WHERE id=?`, [uId, pId, req.body.title, req.body.time, req.body.type, req.body.color, req.body.date, req.body.visibility, req.session.user.name, "updated event", req.params.id]);
+    await syncState(req.session); 
+    res.send(UI_Views.shell(UI_Views.calendar(req.session), req.session));
+});
+
 // delete custom event
 app.delete('/api/events/:id', async (req, res) => { 
     await query.run(`DELETE FROM events WHERE id = ?`, [req.params.id]); 
