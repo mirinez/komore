@@ -173,6 +173,11 @@ function send(copy, req, res, { method = req.method, url = req.originalUrl, head
 
 const server = express();
 server.disable('x-powered-by');
+server.use((req, res, next) => {
+    // Other websites cannot show the demo inside theirs.
+    res.set({ 'Content-Security-Policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+    next();
+});
 server.get('/', (req, res) => res.send(page));
 server.get('/demo/new', (req, res) => {
     const copy = copies.get(cookie(req, 'visit'));
