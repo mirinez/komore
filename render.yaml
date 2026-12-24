@@ -1,0 +1,17 @@
+# Settings to run Komore on Render (render.com). It does not change how the app works.
+services:
+  - type: web
+    name: komore
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci
+    startCommand: node server.js
+    envVars:
+      # With "production" the session cookie needs extra proxy settings in server.js.
+      - key: NODE_ENV
+        value: development
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: 22
