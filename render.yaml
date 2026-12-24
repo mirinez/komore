@@ -6,12 +6,10 @@ services:
     plan: free
     region: frankfurt
     buildCommand: npm ci
-    startCommand: node server.js
+    # One copy of the app for each visitor. For a single shared app: node server.js
+    startCommand: node demo/server.js
     envVars:
-      # With "production" the session cookie needs extra proxy settings in server.js.
-      - key: NODE_ENV
-        value: development
-      - key: SESSION_SECRET
-        generateValue: true
+      - key: TZ
+        value: Europe/Berlin
       - key: NODE_VERSION
         value: 22
